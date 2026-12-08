@@ -1,0 +1,13 @@
+[program:ct-app-marketing-worker]
+process_name=%(program_name)s_%(process_num)02d
+directory=/var/www/ct-app
+command=/usr/bin/php /var/www/ct-app/artisan queue:work marketing_database --queue=email-marketing --sleep=3 --tries=3 --timeout=300 --max-time=3600
+user=www-data
+numprocs=1
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/log/supervisor/ct-app-marketing-worker.log
+stopwaitsecs=360
