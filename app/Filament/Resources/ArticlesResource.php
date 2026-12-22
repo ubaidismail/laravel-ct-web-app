@@ -7,11 +7,14 @@ use App\Filament\Resources\ArticlesResource\RelationManagers;
 use App\Models\Articles;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 
 class ArticlesResource extends Resource
 {
@@ -30,6 +33,18 @@ class ArticlesResource extends Resource
                         Forms\Components\TextInput::make('title')
                             ->required()
                             ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(function (Get $get, Set $set, ?string $state) {
+                                if (! $get('slug') && filled($state)) {
+                                    $set('slug', Str::slug($state));
+                                }
+                            })
+                            ->columnSpan(12),
+                        Forms\Components\TextInput::make('slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->dehydrateStateUsing(fn (?string $state, Get $get) => Str::slug((string) ($state ?: $get('title'))))
                             ->columnSpan(12),
                         // rich text editor for content
                         Forms\Components\RichEditor::make('content')
@@ -65,6 +80,7 @@ class ArticlesResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('title')->sortable()->searchable(),
+                Tables\Columns\TextColumn::make('slug')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('author')->sortable()->searchable(),
                 Tables\Columns\ImageColumn::make('image'),
                 Tables\Columns\TextColumn::make('published_at')

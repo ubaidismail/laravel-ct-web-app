@@ -13,6 +13,7 @@ class ArticleResource extends JsonResource
     {
         return [
             'id'           => $this->id,
+            'slug'         => $this->slug,
             'title'        => $this->title,
             'excerpt'      => Str::limit(strip_tags($this->content), 160),
             'content'      => $this->when($request->routeIs('articles.show'), $this->content),

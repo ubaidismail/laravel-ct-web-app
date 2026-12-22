@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\ArticleController;
 // })->middleware('auth:sanctum');
 
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
-Route::get('/articles/{id}', [ArticleController::class, 'show'])->whereNumber('id')->name('articles.show');
+Route::get('/articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');
 
 // Route::post('/login', [LoginController::class, 'index']);
 

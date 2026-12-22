@@ -17,8 +17,17 @@ class ArticleController extends Controller
         );
     }
 
-    public function show(int $id)
+    public function show(string $slug)
     {
-        return new ArticleResource(Articles::published()->findOrFail($id));
+        $article = Articles::published()
+            ->where(function ($query) use ($slug) {
+                $query->where('slug', $slug);
+                if (ctype_digit($slug)) {
+                    $query->orWhere('id', (int) $slug);
+                }
+            })
+            ->firstOrFail();
+
+        return new ArticleResource($article);
     }
 }
